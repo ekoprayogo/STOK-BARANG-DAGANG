@@ -1,68 +1,416 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <title>Aplikasi UMKM - Stok & HPP</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-    input, select, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UMKM - Manajemen Stok & HPP</title>
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;color:#1e293b;
+  margin:0;padding:20px
+}
+.container{max-width:1050px;margin:auto}
+header{
+  background:#14532d;color:white;padding:24px;
+  border-radius:14px;margin-bottom:20px
+}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;color:#dcfce7}
+.cards{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-bottom:20px
+}
+.card,.panel{
+  background:white;padding:18px;border-radius:12px;
+  box-shadow:0 2px 8px #0000000a
+}
+.card small{color:#64748b}
+.card h2{margin:10px 0 0;color:#15803d}
+.panel{margin-bottom:18px}
+h3{margin-top:0}
+.grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px
+}
+input,select,button{
+  width:100%;padding:11px;border:1px solid #cbd5e1;
+  border-radius:7px;font-size:14px;margin-top:6px
+}
+button{
+  background:#15803d;color:white;border:0;
+  cursor:pointer;font-weight:bold
+}
+button:hover{opacity:.9}
+.secondary{background:#475569}
+.danger{background:#dc2626}
+.orange{background:#ea580c}
+.actions{
+  display:flex;gap:5px;flex-wrap:wrap
+}
+.actions button{width:auto;padding:7px 10px}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;border-collapse:collapse;
+  margin-top:12px;min-width:650px
+}
+th,td{
+  padding:11px;border-bottom:1px solid #e2e8f0;
+  text-align:left;font-size:13px
+}
+th{background:#f8fafc}
+.badge{
+  padding:5px 8px;border-radius:20px;
+  background:#dcfce7;color:#166534;font-size:11px
+}
+.low{background:#fee2e2;color:#b91c1c}
+.filters{
+  display:grid;grid-template-columns:2fr 1fr;
+  gap:10px
+}
+.muted{color:#64748b;font-size:13px}
+@media(max-width:650px){
+  body{padding:10px}
+  .cards{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  header h1{font-size:21px}
+}
+@media print{
+  .no-print,form,.actions{display:none!important}
+  body{background:white;padding:0}
+  .panel,.card{box-shadow:none}
+}
+</style>
 </head>
 <body>
-  <h2>Input Stok & HPP Barang</h2>
-  <input type="text" id="nama" placeholder="Nama Barang / Bahan">
-  <select id="tipe">
-    <option value="dagang">Barang Dagang (Siap Jual)</option>
-    <option value="bahan_baku">Bahan Baku (Kuliner/Produksi)</option>
-  </select>
-  <input type="number" id="stok" placeholder="Jumlah Stok Awal">
-  <input type="number" id="hpp" placeholder="Harga Beli / HPP Satuan (Rp)">
-  <button onclick="tambahBarang()">Simpan Barang</button>
+<div class="container">
 
-  <table>
-    <thead>
-      <tr>
-        <th>Nama</th>
-        <th>Tipe</th>
-        <th>Stok</th>
-        <th>HPP</th>
-      </tr>
-    </thead>
-    <tbody id="tabel-barang"></tbody>
-  </table>
+<header>
+<h1>📦 UMKM STOCK & HPP</h1>
+<p>Aplikasi Manajemen Persediaan dan Harga Pokok Penjualan</p>
+</header>
 
-  <script>
-    let daftarBarang = JSON.parse(localStorage.getItem('umkm_items')) || [];
+<div class="cards">
+<div class="card">
+<small>Total Jenis Barang</small>
+<h2 id="totalJenis">0</h2>
+</div>
+<div class="card">
+<small>Total Unit Stok</small>
+<h2 id="totalStok">0</h2>
+</div>
+<div class="card">
+<small>Nilai Persediaan</small>
+<h2 id="nilaiStok">Rp 0</h2>
+</div>
+</div>
 
-    function tampilkanData() {
-      const tbody = document.getElementById('tabel-barang');
-      tbody.innerHTML = '';
-      daftarBarang.forEach(item => {
-        tbody.innerHTML += `<tr>
-          <td>${item.nama}</td>
-          <td>${item.tipe}</td>
-          <td>${item.stok}</td>
-          <td>Rp ${item.hpp}</td>
-        </tr>`;
-      });
-    }
+<div class="panel">
+<h3>➕ Input Barang</h3>
+<form id="formBarang">
+<input type="hidden" id="editId">
 
-    function tambahBarang() {
-      const nama = document.getElementById('nama').value;
-      const tipe = document.getElementById('tipe').value;
-      const stok = Number(document.getElementById('stok').value);
-      const hpp = Number(document.getElementById('hpp').value);
+<div class="grid">
+<div>
+<label>Nama Barang / Bahan</label>
+<input id="nama" required placeholder="Contoh: Tepung Terigu">
+</div>
+<div>
+<label>Tipe Barang</label>
+<select id="tipe">
+<option value="Barang Dagang">Barang Dagang</option>
+<option value="Bahan Baku">Bahan Baku</option>
+</select>
+</div>
+<div>
+<label>Satuan</label>
+<input id="satuan" required placeholder="Pcs, Kg, Liter, dll">
+</div>
+<div>
+<label>Stok Awal</label>
+<input id="stok" type="number" min="0" step="any" required>
+</div>
+<div>
+<label>HPP / Harga Beli Satuan (Rp)</label>
+<input id="hpp" type="number" min="0" step="any" required>
+</div>
+<div>
+<label>Minimal Stok</label>
+<input id="minimal" type="number" min="0" step="any" value="5">
+</div>
+</div>
+<button type="submit" id="btnSimpan">Simpan Barang</button>
+<button type="button" class="secondary" onclick="resetForm()">Batal / Reset</button>
+</form>
+</div>
 
-      if (!nama || stok <= 0) return alert('Isi nama dan stok dengan benar!');
+<div class="panel">
+<h3>🔄 Transaksi Stok</h3>
+<div class="grid">
+<div>
+<label>Pilih Barang</label>
+<select id="barangTransaksi"></select>
+</div>
+<div>
+<label>Jenis Transaksi</label>
+<select id="jenisTransaksi">
+<option value="masuk">Stok Masuk</option>
+<option value="keluar">Stok Keluar</option>
+</select>
+</div>
+<div>
+<label>Jumlah</label>
+<input id="jumlahTransaksi" type="number" min="0.001" step="any" placeholder="Jumlah">
+</div>
+<div>
+<label>Keterangan</label>
+<input id="keterangan" placeholder="Pembelian / Penjualan / Produksi">
+</div>
+</div>
+<button onclick="transaksi()">Proses Transaksi</button>
+</div>
 
-      daftarBarang.push({ nama, tipe, stok, hpp });
-      localStorage.setItem('umkm_items', JSON.stringify(daftarBarang));
-      tampilkanData();
-    }
+<div class="panel">
+<h3>📋 Daftar Persediaan</h3>
+<div class="filters no-print">
+<input id="cari" placeholder="Cari nama barang..." oninput="render()">
+<select id="filterTipe" onchange="render()">
+<option value="">Semua Tipe</option>
+<option>Barang Dagang</option>
+<option>Bahan Baku</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Nama</th>
+<th>Tipe</th>
+<th>Stok</th>
+<th>HPP</th>
+<th>Nilai Stok</th>
+<th>Status</th>
+<th class="no-print">Aksi</th>
+</tr>
+</thead>
+<tbody id="tabelBarang"></tbody>
+</table>
+</div>
+</div>
 
-    tampilkanData();
-  </script>
+<div class="panel">
+<h3>📜 Riwayat Transaksi</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Tanggal</th>
+<th>Barang</th>
+<th>Jenis</th>
+<th>Jumlah</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody id="tabelRiwayat"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel no-print">
+<h3>📊 Laporan</h3>
+<div class="grid">
+<button onclick="exportCSV()">Download Excel (CSV)</button>
+<button class="secondary" onclick="window.print()">Cetak Laporan</button>
+</div>
+<p class="muted">Data disimpan otomatis di browser perangkat ini.</p>
+</div>
+
+</div>
+
+<script>
+const KEY='umkm_items_v2';
+const HISTORY='umkm_history_v2';
+
+let barang=JSON.parse(localStorage.getItem(KEY)||'[]');
+let riwayat=JSON.parse(localStorage.getItem(HISTORY)||'[]');
+
+const el=id=>document.getElementById(id);
+const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+
+function simpan(){
+ localStorage.setItem(KEY,JSON.stringify(barang));
+ localStorage.setItem(HISTORY,JSON.stringify(riwayat));
+}
+
+function aman(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function render(){
+ const cari=el('cari').value.toLowerCase();
+ const filter=el('filterTipe').value;
+ const hasil=barang.filter(b=>
+ b.nama.toLowerCase().includes(cari)&&
+ (!filter||b.tipe===filter)
+ );
+
+ el('tabelBarang').innerHTML=hasil.map(b=>`
+ <tr>
+ <td><b>${aman(b.nama)}</b><br><small>${aman(b.satuan)}</small></td>
+ <td>${aman(b.tipe)}</td>
+ <td>${b.stok.toLocaleString('id-ID')} ${aman(b.satuan)}</td>
+ <td>${rupiah(b.hpp)}</td>
+ <td>${rupiah(b.stok*b.hpp)}</td>
+ <td>${b.stok<=b.minimal?
+ '<span class="badge low">Stok Menipis</span>':
+ '<span class="badge">Aman</span>'}</td>
+ <td class="no-print">
+ <div class="actions">
+ <button class="secondary" onclick="editBarang('${b.id}')">Edit</button>
+ <button class="danger" onclick="hapusBarang('${b.id}')">Hapus</button>
+ </div>
+ </td>
+ </tr>`).join('')||'<tr><td colspan="7">Belum ada data barang.</td></tr>';
+
+ const total=barang.reduce((s,b)=>s+b.stok,0);
+ const nilai=barang.reduce((s,b)=>s+b.stok*b.hpp,0);
+
+ el('totalJenis').textContent=barang.length;
+ el('totalStok').textContent=total.toLocaleString('id-ID');
+ el('nilaiStok').textContent=rupiah(nilai);
+
+ el('barangTransaksi').innerHTML=
+ '<option value="">Pilih Barang</option>'+
+ barang.map(b=>`<option value="${b.id}">${aman(b.nama)} (Stok: ${b.stok})</option>`).join('');
+
+ el('tabelRiwayat').innerHTML=riwayat.slice().reverse().map(r=>`
+ <tr>
+ <td>${aman(r.tanggal)}</td>
+ <td>${aman(r.nama)}</td>
+ <td>${r.jenis==='masuk'?'Masuk':'Keluar'}</td>
+ <td>${r.jumlah} ${aman(r.satuan)}</td>
+ <td>${aman(r.keterangan)}</td>
+ </tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+}
+
+el('formBarang').addEventListener('submit',e=>{
+ e.preventDefault();
+
+ const id=el('editId').value;
+ const nama=el('nama').value.trim();
+ const tipe=el('tipe').value;
+ const satuan=el('satuan').value.trim();
+ const stok=Number(el('stok').value);
+ const hpp=Number(el('hpp').value);
+ const minimal=Number(el('minimal').value);
+
+ if(!nama||!satuan||!Number.isFinite(stok)||
+ stok<0||!Number.isFinite(hpp)||hpp<0||
+ !Number.isFinite(minimal)||minimal<0){
+ alert('Periksa kembali data yang diinput!');
+ return;
+ }
+
+ if(id){
+ const b=barang.find(x=>x.id===id);
+ if(!b)return;
+ b.nama=nama;b.tipe=tipe;b.satuan=satuan;
+ b.stok=stok;b.hpp=hpp;b.minimal=minimal;
+ }else{
+ barang.push({
+ id:crypto.randomUUID(),nama,tipe,satuan,
+ stok,hpp,minimal
+ });
+ }
+
+ simpan();resetForm();render();
+});
+
+function editBarang(id){
+ const b=barang.find(x=>x.id===id);
+ if(!b)return;
+ el('editId').value=b.id;
+ el('nama').value=b.nama;
+ el('tipe').value=b.tipe;
+ el('satuan').value=b.satuan;
+ el('stok').value=b.stok;
+ el('hpp').value=b.hpp;
+ el('minimal').value=b.minimal;
+ el('btnSimpan').textContent='Update Barang';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetForm(){
+ el('formBarang').reset();
+ el('editId').value='';
+ el('btnSimpan').textContent='Simpan Barang';
+ el('minimal').value=5;
+}
+
+function hapusBarang(id){
+ const b=barang.find(x=>x.id===id);
+ if(!b||!confirm('Hapus '+b.nama+'?'))return;
+ barang=barang.filter(x=>x.id!==id);
+ simpan();render();
+}
+
+function transaksi(){
+ const id=el('barangTransaksi').value;
+ const b=barang.find(x=>x.id===id);
+ const jenis=el('jenisTransaksi').value;
+ const jumlah=Number(el('jumlahTransaksi').value);
+ const keterangan=el('keterangan').value.trim();
+
+ if(!b||!Number.isFinite(jumlah)||jumlah<=0){
+ alert('Pilih barang dan isi jumlah dengan benar!');
+ return;
+ }
+
+ if(jenis==='keluar'&&jumlah>b.stok){
+ alert('Stok tidak mencukupi!');
+ return;
+ }
+
+ b.stok+=jenis==='masuk'?jumlah:-jumlah;
+
+ riwayat.push({
+ tanggal:new Date().toLocaleString('id-ID'),
+ id:b.id,nama:b.nama,satuan:b.satuan,
+ jenis,jumlah,keterangan
+ });
+
+ simpan();render();
+ el('jumlahTransaksi').value='';
+ el('keterangan').value='';
+ alert('Transaksi berhasil disimpan!');
+}
+
+function exportCSV(){
+ const rows=[
+ ['Nama','Tipe','Satuan','Stok','HPP','Nilai Persediaan'],
+ ...barang.map(b=>[
+ b.nama,b.tipe,b.satuan,b.stok,b.hpp,b.stok*b.hpp
+ ])
+ ];
+
+ const csv='\uFEFF'+rows.map(r=>
+ r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')
+ ).join('\r\n');
+
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='laporan-persediaan-umkm.csv';
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+render();
+</script>
 </body>
 </html>
