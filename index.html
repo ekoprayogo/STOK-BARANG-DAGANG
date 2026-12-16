@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Aplikasi UMKM - Stok & HPP</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+    input, select, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h2>Input Stok & HPP Barang</h2>
+  <input type="text" id="nama" placeholder="Nama Barang / Bahan">
+  <select id="tipe">
+    <option value="dagang">Barang Dagang (Siap Jual)</option>
+    <option value="bahan_baku">Bahan Baku (Kuliner/Produksi)</option>
+  </select>
+  <input type="number" id="stok" placeholder="Jumlah Stok Awal">
+  <input type="number" id="hpp" placeholder="Harga Beli / HPP Satuan (Rp)">
+  <button onclick="tambahBarang()">Simpan Barang</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Tipe</th>
+        <th>Stok</th>
+        <th>HPP</th>
+      </tr>
+    </thead>
+    <tbody id="tabel-barang"></tbody>
+  </table>
+
+  <script>
+    let daftarBarang = JSON.parse(localStorage.getItem('umkm_items')) || [];
+
+    function tampilkanData() {
+      const tbody = document.getElementById('tabel-barang');
+      tbody.innerHTML = '';
+      daftarBarang.forEach(item => {
+        tbody.innerHTML += `<tr>
+          <td>${item.nama}</td>
+          <td>${item.tipe}</td>
+          <td>${item.stok}</td>
+          <td>Rp ${item.hpp}</td>
+        </tr>`;
+      });
+    }
+
+    function tambahBarang() {
+      const nama = document.getElementById('nama').value;
+      const tipe = document.getElementById('tipe').value;
+      const stok = Number(document.getElementById('stok').value);
+      const hpp = Number(document.getElementById('hpp').value);
+
+      if (!nama || stok <= 0) return alert('Isi nama dan stok dengan benar!');
+
+      daftarBarang.push({ nama, tipe, stok, hpp });
+      localStorage.setItem('umkm_items', JSON.stringify(daftarBarang));
+      tampilkanData();
+    }
+
+    tampilkanData();
+  </script>
+</body>
+</html>
