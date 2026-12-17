@@ -6,11 +6,6 @@
 <title>Jadi Solusi - Sistem UMKM</title>
 
 <style>
-/* ==================================================
-   PENGATURAN WARNA UTAMA APLIKASI
-   Variabel ini digunakan agar warna tampilan mudah
-   diubah dari satu tempat.
-================================================== */
 :root {
     --primary: #315efb;
     --dark: #172033;
@@ -22,23 +17,18 @@
     --red: #dc4545;
 }
 
-/* Mengatur ukuran elemen agar padding dan border
-   ikut dihitung dalam ukuran keseluruhan elemen. */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-/* Tampilan dasar seluruh halaman */
 body {
     font-family: Arial, sans-serif;
     background: var(--bg);
     color: var(--dark);
 }
 
-/* Kerangka utama aplikasi:
-   kolom kiri untuk sidebar dan kolom kanan untuk konten. */
 .app {
     display: grid;
     grid-template-columns: 240px 1fr;
@@ -70,7 +60,6 @@ body {
     font-weight: normal;
 }
 
-/* Tombol navigasi untuk berpindah halaman */
 .nav button {
     width: 100%;
     padding: 14px;
@@ -84,7 +73,6 @@ body {
     font-size: 14px;
 }
 
-/* Tampilan tombol navigasi saat diarahkan atau aktif */
 .nav button:hover,
 .nav button.active {
     background: #253454;
@@ -112,8 +100,6 @@ header p {
     font-size: 14px;
 }
 
-/* Setiap halaman disembunyikan secara default.
-   Halaman dengan class active akan ditampilkan. */
 .page {
     display: none;
 }
@@ -143,7 +129,6 @@ header p {
     margin-bottom: 18px;
 }
 
-/* Angka utama pada kartu ringkasan dashboard */
 .metric {
     font-size: 27px;
     font-weight: bold;
@@ -155,7 +140,6 @@ header p {
     font-size: 13px;
 }
 
-/* Layout dua kolom */
 .two {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -176,7 +160,6 @@ header p {
     gap: 7px;
 }
 
-/* Field yang membutuhkan lebar penuh */
 .field.full {
     grid-column: 1 / -1;
 }
@@ -264,3 +247,1272 @@ th {
     background: #eef2ff;
     padding: 16px;
     border-radius: 9px;
+    margin-top: 15px;
+}
+
+.result strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+@media(max-width:800px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        padding: 15px;
+    }
+
+    .brand {
+        margin-bottom: 10px;
+    }
+
+    .nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav button {
+        text-align: center;
+        padding: 10px 3px;
+        font-size: 12px;
+    }
+
+    main {
+        padding: 18px;
+    }
+
+    .grid, .two {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:500px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        Jadi Solusi
+        <small>Pengelolaan UMKM</small>
+    </div>
+
+    <nav class="nav">
+        <button class="active" onclick="showPage('dashboard',this)">
+            ▦ Dashboard
+        </button>
+
+        <button onclick="showPage('stok',this)">
+            ▤ Stok
+        </button>
+
+        <button onclick="showPage('hpp',this)">
+            ▧ HPP
+        </button>
+
+        <button onclick="showPage('transaksi',this)">
+            ▣ Transaksi
+        </button>
+    </nav>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main>
+
+<header>
+    <h1 id="pageTitle">Dashboard</h1>
+    <p id="pageSubtitle">Ringkasan usaha Anda.</p>
+</header>
+
+
+<!-- ================= DASHBOARD ================= -->
+
+<section class="page active" id="dashboard">
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="metric-label">Jenis Barang</div>
+            <div class="metric" id="dashItems">0</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">Nilai Persediaan</div>
+            <div class="metric" id="dashStock">Rp0</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">Total Omzet</div>
+            <div class="metric" id="dashRevenue">Rp0</div>
+        </div>
+
+    </div>
+
+    <div class="two">
+
+        <div class="card">
+            <h2>Stok Menipis</h2>
+            <div id="lowStock"></div>
+        </div>
+
+        <div class="card">
+            <h2>Transaksi Terbaru</h2>
+            <div id="recentSales"></div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Informasi Sistem</h2>
+        <p class="hint">
+            Kelola persediaan melalui halaman Stok,
+            hitung biaya produksi melalui halaman HPP,
+            dan catat penjualan melalui halaman Transaksi.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- ================= HALAMAN STOK ================= -->
+
+<section class="page" id="stok">
+
+    <div class="two">
+
+        <div class="card">
+
+            <h2>Tambah Barang</h2>
+
+            <form id="stockForm" class="form-grid">
+
+                <div class="field full">
+                    <label>Nama Barang</label>
+                    <input id="stockName" required
+                    placeholder="Nama barang">
+                </div>
+
+                <div class="field">
+                    <label>Jenis Barang</label>
+                    <select id="stockType">
+                        <option>Bahan baku</option>
+                        <option>Barang jadi</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Satuan</label>
+                    <input id="stockUnit" required
+                    placeholder="pcs, kg, liter">
+                </div>
+
+                <div class="field">
+                    <label>Jumlah Stok</label>
+                    <input id="stockQty" type="number"
+                    min="0" step="0.01" required>
+                </div>
+
+                <div class="field">
+                    <label>Harga Modal / Satuan</label>
+                    <input id="stockCost" type="number"
+                    min="0" required>
+                </div>
+
+                <div class="field full">
+                    <button class="primary" type="submit">
+                        Simpan Barang
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Penyesuaian Stok</h2>
+
+            <form id="adjustForm" class="form-grid">
+
+                <div class="field full">
+                    <label>Pilih Barang</label>
+                    <select id="adjustItem" required></select>
+                </div>
+
+                <div class="field">
+                    <label>Jenis</label>
+                    <select id="adjustType">
+                        <option value="in">Stok Masuk</option>
+                        <option value="out">Stok Keluar</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Jumlah</label>
+                    <input id="adjustQty" type="number"
+                    min="0.01" step="0.01" required>
+                </div>
+
+                <div class="field full">
+                    <button class="secondary" type="submit">
+                        Proses Stok
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Daftar Persediaan</h2>
+
+        <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Nama Barang</th>
+                        <th>Jenis</th>
+                        <th>Stok</th>
+                        <th>Modal/Satuan</th>
+                        <th>Nilai Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="stockTable"></tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= HALAMAN HPP ================= -->
+
+<section class="page" id="hpp">
+
+    <div class="two">
+
+        <div class="card">
+
+            <h2>Kalkulator HPP</h2>
+
+            <form id="hppForm" class="form-grid">
+
+                <div class="field full">
+                    <label>Produk Jadi</label>
+                    <select id="hppProduct" required></select>
+                </div>
+
+                <div class="field full">
+                    <label>Pilih Bahan Baku</label>
+                    <select id="hppMaterial"></select>
+                </div>
+
+                <div class="field">
+                    <label>Jumlah Pemakaian</label>
+                    <input id="hppQty" type="number"
+                    min="0.001" step="0.001"
+                    value="1" required>
+                </div>
+
+                <div class="field" style="justify-content:end">
+                    <button class="secondary" type="submit">
+                        Tambahkan Bahan
+                    </button>
+                </div>
+
+            </form>
+
+            <div class="table-wrap" style="margin-top:20px">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bahan</th>
+                            <th>Pemakaian</th>
+                            <th>Biaya</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recipeTable"></tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Hasil Perhitungan</h2>
+
+            <div class="field">
+                <label>Biaya Tambahan per Produk (Rp)</label>
+                <input id="hppOverhead" type="number"
+                min="0" value="0">
+            </div>
+
+            <div class="result">
+                <div class="metric-label">Total HPP</div>
+                <strong id="hppTotal">Rp0</strong>
+                <p class="hint" id="hppBreakdown"></p>
+            </div>
+
+            <div class="field" style="margin-top:15px">
+                <label>Harga Jual (Rp)</label>
+                <input id="hppPrice" type="number"
+                min="0" placeholder="Masukkan harga jual">
+            </div>
+
+            <div class="result">
+                <div class="metric-label">Estimasi Laba Kotor</div>
+                <strong id="hppProfit">Rp0</strong>
+                <p class="hint" id="hppMargin"></p>
+            </div>
+
+            <button class="primary" id="saveHpp"
+            style="width:100%;margin-top:15px">
+                Simpan HPP
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Data HPP Tersimpan</h2>
+
+        <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Produk</th>
+                        <th>Jumlah Bahan</th>
+                        <th>Biaya Tambahan</th>
+                        <th>Total HPP</th>
+                        <th>Harga Jual</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="hppSavedTable"></tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <p class="hint">
+        HPP = Total biaya bahan baku + biaya tambahan
+        untuk menghasilkan satu produk.
+        Pastikan satuan pemakaian sesuai satuan stok.
+    </p>
+
+</section>
+
+
+<!-- ================= HALAMAN TRANSAKSI ================= -->
+
+<section class="page" id="transaksi">
+
+    <div class="two">
+
+        <div class="card">
+
+            <h2>Input Penjualan</h2>
+
+            <form id="saleForm" class="form-grid">
+
+                <div class="field full">
+                    <label>Pilih Produk</label>
+                    <select id="saleProduct" required></select>
+                </div>
+
+                <div class="field">
+                    <label>Jumlah Terjual</label>
+                    <input id="saleQty" type="number"
+                    min="1" step="1" value="1" required>
+                </div>
+
+                <div class="field">
+                    <label>Harga Jual per Unit</label>
+                    <input id="salePrice" type="number"
+                    min="0" required>
+                </div>
+
+                <div class="field">
+                    <label>Metode Pembayaran</label>
+                    <select id="salePayment">
+                        <option>Tunai</option>
+                        <option>Transfer</option>
+                        <option>QRIS</option>
+                        <option>Belum dibayar</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Tanggal</label>
+                    <input id="saleDate" type="date" required>
+                </div>
+
+                <div class="field full">
+                    <button class="primary" type="submit">
+                        Simpan Transaksi
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Ringkasan Penjualan</h2>
+
+            <div class="metric-label">Total Omzet</div>
+            <div class="metric" id="salesTotal">Rp0</div>
+
+            <div class="metric-label" style="margin-top:20px">
+                Jumlah Transaksi
+            </div>
+
+            <div class="metric" id="salesCount">0</div>
+
+            <p class="hint">
+                Stok produk jadi otomatis berkurang
+                setelah transaksi berhasil disimpan.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div style="display:flex;justify-content:space-between;
+        align-items:center;gap:10px;margin-bottom:15px">
+
+            <h2 style="margin:0">Riwayat Transaksi</h2>
+
+            <button class="secondary" id="exportCsv">
+                Ekspor CSV
+            </button>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Produk</th>
+                        <th>Jumlah</th>
+                        <th>Harga</th>
+                        <th>Total</th>
+                        <th>Pembayaran</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="salesTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+// DATABASE LOKAL
+
+const STORAGE_KEY = "usahakita_umkm_v1";
+
+const initialData = {
+    items: [],
+    recipes: [],
+    sales: []
+};
+
+function loadData() {
+    try {
+        return {
+            ...initialData,
+            ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+        };
+    } catch {
+        return {...initialData};
+    }
+}
+
+let db = loadData();
+let recipeDraft = [];
+
+
+// FUNGSI DASAR
+
+const $ = id => document.getElementById(id);
+
+const num = value => Number(value) || 0;
+
+const makeId = () =>
+    Date.now().toString(36) +
+    Math.random().toString(36).slice(2,7);
+
+function money(value) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(num(value));
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderAll();
+}
+
+function notify(message) {
+    alert(message);
+}
+
+
+// NAVIGASI HALAMAN
+
+function showPage(page, button) {
+
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    $(page).classList.add("active");
+    button.classList.add("active");
+
+    const titles = {
+        dashboard: ["Dashboard", "Ringkasan usaha Anda."],
+        stok: ["Manajemen Stok", "Kelola persediaan barang."],
+        hpp: ["Perhitungan HPP", "Hitung biaya pokok produk."],
+        transaksi: ["Transaksi", "Kelola penjualan usaha."]
+    };
+
+    $("pageTitle").textContent = titles[page][0];
+    $("pageSubtitle").textContent = titles[page][1];
+
+    renderAll();
+}
+
+
+// DROPDOWN
+
+function makeOptions(items, placeholder) {
+
+    return `<option value="">${placeholder}</option>` +
+        items.map(item => `
+            <option value="${item.id}">
+                ${escapeHTML(item.name)} -
+                Stok ${item.qty} ${escapeHTML(item.unit)}
+            </option>
+        `).join("");
+}
+
+function renderSelects() {
+
+    const materials = db.items.filter(
+        item => item.type === "Bahan baku"
+    );
+
+    const products = db.items.filter(
+        item => item.type === "Barang jadi"
+    );
+
+    $("adjustItem").innerHTML =
+        makeOptions(db.items, "Pilih barang");
+
+    $("hppProduct").innerHTML =
+        makeOptions(products, "Pilih produk");
+
+    $("hppMaterial").innerHTML =
+        makeOptions(materials, "Pilih bahan");
+
+    $("saleProduct").innerHTML =
+        makeOptions(products, "Pilih produk");
+}
+
+
+// ================= STOK =================
+
+// TAMBAH BARANG
+
+$("stockForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const name = $("stockName").value.trim();
+    const type = $("stockType").value;
+    const unit = $("stockUnit").value.trim();
+    const qty = num($("stockQty").value);
+    const cost = num($("stockCost").value);
+
+    if (!name || !unit || qty < 0 || cost < 0) return;
+
+    const existing = db.items.find(item =>
+        item.name.toLowerCase() === name.toLowerCase() &&
+        item.type === type
+    );
+
+    if (existing) {
+
+        existing.qty = qty;
+        existing.cost = cost;
+        existing.unit = unit;
+
+    } else {
+
+        db.items.push({
+            id: makeId(),
+            name,
+            type,
+            unit,
+            qty,
+            cost
+        });
+
+    }
+
+    this.reset();
+
+    saveData();
+
+    notify("Barang berhasil disimpan.");
+});
+
+
+// PENYESUAIAN STOK
+
+$("adjustForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const item = db.items.find(
+        x => x.id === $("adjustItem").value
+    );
+
+    const qty = num($("adjustQty").value);
+
+    if (!item || qty <= 0) return;
+
+    const type = $("adjustType").value;
+
+    if (type === "out" && qty > item.qty) {
+        notify("Stok tidak mencukupi!");
+        return;
+    }
+
+    item.qty += type === "in" ? qty : -qty;
+
+    this.reset();
+
+    saveData();
+
+    notify("Penyesuaian stok berhasil.");
+});
+
+
+// TABEL STOK
+
+function renderStock() {
+
+    $("stockTable").innerHTML = db.items.length
+
+        ? db.items.map(item => `
+            <tr>
+                <td><strong>${escapeHTML(item.name)}</strong></td>
+                <td>${escapeHTML(item.type)}</td>
+                <td>${item.qty} ${escapeHTML(item.unit)}</td>
+                <td>${money(item.cost)}</td>
+                <td>${money(item.qty * item.cost)}</td>
+                <td>
+                    <button class="danger"
+                    onclick="deleteItem('${item.id}')">
+                        Hapus
+                    </button>
+                </td>
+            </tr>
+        `).join("")
+
+        : `<tr><td colspan="6" class="empty">
+            Belum ada data barang.
+        </td></tr>`;
+}
+
+
+// HAPUS BARANG
+
+function deleteItem(id) {
+
+    if (!confirm("Yakin ingin menghapus barang?")) return;
+
+    db.items = db.items.filter(x => x.id !== id);
+
+    db.recipes = db.recipes.filter(recipe =>
+        recipe.productId !== id &&
+        !recipe.lines.some(line => line.itemId === id)
+    );
+
+    recipeDraft = recipeDraft.filter(
+        line => line.itemId !== id
+    );
+
+    saveData();
+}
+
+
+// ================= HPP =================
+
+// TAMBAH BAHAN KE RESEP
+
+$("hppForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const itemId = $("hppMaterial").value;
+    const qty = num($("hppQty").value);
+
+    if (!itemId || qty <= 0) {
+        notify("Pilih bahan dan masukkan jumlah.");
+        return;
+    }
+
+    const existing = recipeDraft.find(
+        x => x.itemId === itemId
+    );
+
+    if (existing) {
+        existing.qty += qty;
+    } else {
+        recipeDraft.push({
+            itemId,
+            qty
+        });
+    }
+
+    $("hppQty").value = 1;
+
+    renderHpp();
+});
+
+
+// HAPUS BAHAN DARI RESEP
+
+function removeRecipe(index) {
+
+    recipeDraft.splice(index, 1);
+
+    renderHpp();
+}
+
+
+// PERHITUNGAN HPP
+
+function calculateHpp() {
+
+    const materialCost = recipeDraft.reduce((total, line) => {
+
+        const item = db.items.find(
+            x => x.id === line.itemId
+        );
+
+        return total + line.qty * num(item?.cost);
+
+    }, 0);
+
+    const overhead = num($("hppOverhead").value);
+
+    const total = materialCost + overhead;
+
+    const price = num($("hppPrice").value);
+
+    return {
+        materialCost,
+        overhead,
+        total,
+        price,
+        profit: price - total,
+        margin: price > 0
+            ? ((price - total) / price) * 100
+            : 0
+    };
+}
+
+
+function renderHpp() {
+
+    $("recipeTable").innerHTML = recipeDraft.length
+
+        ? recipeDraft.map((line, index) => {
+
+            const item = db.items.find(
+                x => x.id === line.itemId
+            );
+
+            return `
+                <tr>
+                    <td>${escapeHTML(item?.name || "Barang dihapus")}</td>
+                    <td>${line.qty} ${escapeHTML(item?.unit || "")}</td>
+                    <td>${money(line.qty * num(item?.cost))}</td>
+                    <td>
+                        <button class="danger"
+                        onclick="removeRecipe(${index})">
+                            Hapus
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        }).join("")
+
+        : `<tr><td colspan="4" class="empty">
+            Belum ada bahan.
+        </td></tr>`;
+
+
+    const result = calculateHpp();
+
+    $("hppTotal").textContent = money(result.total);
+
+    $("hppBreakdown").textContent =
+        `Bahan ${money(result.materialCost)} + ` +
+        `Biaya tambahan ${money(result.overhead)}`;
+
+    $("hppProfit").textContent = money(result.profit);
+
+    $("hppMargin").textContent = result.price > 0
+        ? `Margin kotor ${result.margin.toFixed(1)}%`
+        : "Masukkan harga jual.";
+}
+
+
+["hppOverhead", "hppPrice"].forEach(id => {
+    $(id).addEventListener("input", renderHpp);
+});
+
+
+// SIMPAN HPP
+
+$("saveHpp").addEventListener("click", function() {
+
+    const productId = $("hppProduct").value;
+
+    if (!productId || recipeDraft.length === 0) {
+        notify("Pilih produk dan tambahkan bahan terlebih dahulu.");
+        return;
+    }
+
+    const result = calculateHpp();
+
+    const existing = db.recipes.find(
+        x => x.productId === productId
+    );
+
+    const data = {
+        id: existing?.id || makeId(),
+        productId,
+        lines: recipeDraft.map(x => ({...x})),
+        overhead: result.overhead,
+        total: result.total,
+        price: result.price
+    };
+
+    if (existing) {
+        Object.assign(existing, data);
+    } else {
+        db.recipes.push(data);
+    }
+
+    saveData();
+
+    notify("HPP berhasil disimpan.");
+});
+
+
+// TABEL HPP TERSIMPAN
+
+function renderSavedHpp() {
+
+    $("hppSavedTable").innerHTML = db.recipes.length
+
+        ? db.recipes.map(recipe => {
+
+            const product = db.items.find(
+                x => x.id === recipe.productId
+            );
+
+            return `
+                <tr>
+                    <td>${escapeHTML(product?.name || "Produk dihapus")}</td>
+                    <td>${recipe.lines.length} bahan</td>
+                    <td>${money(recipe.overhead)}</td>
+                    <td><strong>${money(recipe.total)}</strong></td>
+                    <td>${money(recipe.price)}</td>
+                    <td>
+                        <button class="danger"
+                        onclick="deleteHpp('${recipe.id}')">
+                            Hapus
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        }).join("")
+
+        : `<tr><td colspan="6" class="empty">
+            Belum ada HPP tersimpan.
+        </td></tr>`;
+}
+
+
+function deleteHpp(id) {
+
+    if (!confirm("Hapus data HPP ini?")) return;
+
+    db.recipes = db.recipes.filter(
+        x => x.id !== id
+    );
+
+    saveData();
+}
+
+
+// ================= TRANSAKSI =================
+
+// OTOMATIS ISI HARGA DARI HPP
+
+$("saleProduct").addEventListener("change", function() {
+
+    const product = db.items.find(
+        x => x.id === this.value
+    );
+
+    const recipe = db.recipes.find(
+        x => x.productId === product?.id
+    );
+
+    $("salePrice").value = recipe?.price || "";
+
+});
+
+
+// SIMPAN TRANSAKSI
+
+$("saleForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const product = db.items.find(
+        x => x.id === $("saleProduct").value
+    );
+
+    const qty = num($("saleQty").value);
+    const price = num($("salePrice").value);
+
+    if (!product || qty <= 0 || price < 0) return;
+
+    if (qty > product.qty) {
+        notify("Stok produk tidak mencukupi!");
+        return;
+    }
+
+    product.qty -= qty;
+
+    db.sales.push({
+
+        id: makeId(),
+
+        date: $("saleDate").value,
+
+        productId: product.id,
+
+        productName: product.name,
+
+        qty,
+
+        price,
+
+        total: qty * price,
+
+        payment: $("salePayment").value
+
+    });
+
+    this.reset();
+
+    $("saleDate").value =
+        new Date().toISOString().slice(0, 10);
+
+    $("saleQty").value = 1;
+
+    saveData();
+
+    notify("Transaksi berhasil disimpan.");
+});
+
+
+// BATALKAN TRANSAKSI
+
+function deleteSale(id) {
+
+    const sale = db.sales.find(x => x.id === id);
+
+    if (!sale) return;
+
+    if (!confirm("Batalkan transaksi dan kembalikan stok?")) {
+        return;
+    }
+
+    const product = db.items.find(
+        x => x.id === sale.productId
+    );
+
+    if (product) {
+        product.qty += sale.qty;
+    }
+
+    db.sales = db.sales.filter(
+        x => x.id !== id
+    );
+
+    saveData();
+
+    notify("Transaksi berhasil dibatalkan.");
+}
+
+
+// TABEL TRANSAKSI
+
+function renderSales() {
+
+    const total = db.sales.reduce(
+        (sum, sale) => sum + sale.total,
+        0
+    );
+
+    $("salesTotal").textContent = money(total);
+
+    $("salesCount").textContent = db.sales.length;
+
+    $("dashRevenue").textContent = money(total);
+
+
+    $("salesTable").innerHTML = db.sales.length
+
+        ? [...db.sales].reverse().map(sale => `
+            <tr>
+                <td>${escapeHTML(sale.date)}</td>
+                <td>${escapeHTML(sale.productName)}</td>
+                <td>${sale.qty}</td>
+                <td>${money(sale.price)}</td>
+                <td><strong>${money(sale.total)}</strong></td>
+                <td>${escapeHTML(sale.payment)}</td>
+                <td>
+                    <button class="danger"
+                    onclick="deleteSale('${sale.id}')">
+                        Batalkan
+                    </button>
+                </td>
+            </tr>
+        `).join("")
+
+        : `<tr><td colspan="7" class="empty">
+            Belum ada transaksi.
+        </td></tr>`;
+
+
+    $("recentSales").innerHTML = db.sales.length
+
+        ? [...db.sales].reverse().slice(0, 4).map(sale => `
+            <p style="display:flex;justify-content:space-between;
+            margin-bottom:12px;font-size:13px;gap:10px">
+                <span>${escapeHTML(sale.productName)}
+                × ${sale.qty}</span>
+                <strong>${money(sale.total)}</strong>
+            </p>
+        `).join("")
+
+        : `<p class="hint">Belum ada transaksi.</p>`;
+}
+
+
+// EKSPOR LAPORAN CSV
+
+$("exportCsv").addEventListener("click", function() {
+
+    if (!db.sales.length) {
+        notify("Belum ada transaksi.");
+        return;
+    }
+
+    const rows = [
+        ["Tanggal", "Produk", "Jumlah",
+         "Harga Satuan", "Total", "Pembayaran"],
+
+        ...db.sales.map(sale => [
+            sale.date,
+            sale.productName,
+            sale.qty,
+            sale.price,
+            sale.total,
+            sale.payment
+        ])
+    ];
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\ufeff" + csv],
+        {type: "text/csv;charset=utf-8;"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "laporan-transaksi-umkm.csv";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+});
+
+
+// ================= DASHBOARD =================
+
+function renderDashboard() {
+
+    $("dashItems").textContent = db.items.length;
+
+    const stockValue = db.items.reduce(
+        (sum, item) => sum + item.qty * item.cost,
+        0
+    );
+
+    $("dashStock").textContent = money(stockValue);
+
+
+    const low = db.items.filter(
+        item => item.qty <= 5
+    );
+
+    $("lowStock").innerHTML = low.length
+
+        ? low.map(item => `
+            <p style="display:flex;justify-content:space-between;
+            margin-bottom:12px;gap:10px">
+                <span>${escapeHTML(item.name)}</span>
+                <strong style="color:red">
+                    ${item.qty} ${escapeHTML(item.unit)}
+                </strong>
+            </p>
+        `).join("")
+
+        : `<p class="hint">Tidak ada stok menipis.</p>`;
+}
+
+
+// RENDER SEMUA DATA
+
+function renderAll() {
+
+    renderSelects();
+
+    renderStock();
+
+    renderHpp();
+
+    renderSavedHpp();
+
+    renderSales();
+
+    renderDashboard();
+
+}
+
+
+// INISIALISASI APLIKASI
+
+$("saleDate").value =
+    new Date().toISOString().slice(0, 10);
+
+renderAll();
+
+</script>
+
+</body>
+</html>
