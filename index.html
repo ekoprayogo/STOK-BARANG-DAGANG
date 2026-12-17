@@ -6,11 +6,11 @@
 <title>Jadi Solusi - Sistem UMKM</title>
 
 <style>
-/* =====================================================
-   PENGATURAN DASAR TAMPILAN
-   Bagian ini mengatur warna utama dan tampilan umum aplikasi.
-===================================================== */
-
+/* ==================================================
+   PENGATURAN WARNA UTAMA APLIKASI
+   Variabel ini digunakan agar warna tampilan mudah
+   diubah dari satu tempat.
+================================================== */
 :root {
     --primary: #315efb;
     --dark: #172033;
@@ -22,14 +22,15 @@
     --red: #dc4545;
 }
 
-/* Mengatur seluruh elemen agar ukuran lebih mudah dikendalikan */
+/* Mengatur ukuran elemen agar padding dan border
+   ikut dihitung dalam ukuran keseluruhan elemen. */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-/* Tampilan dasar halaman */
+/* Tampilan dasar seluruh halaman */
 body {
     font-family: Arial, sans-serif;
     background: var(--bg);
@@ -37,16 +38,14 @@ body {
 }
 
 /* Kerangka utama aplikasi:
-   kolom kiri untuk menu dan kolom kanan untuk isi halaman */
+   kolom kiri untuk sidebar dan kolom kanan untuk konten. */
 .app {
     display: grid;
     grid-template-columns: 240px 1fr;
     min-height: 100vh;
 }
 
-/* =====================================================
-   SIDEBAR / MENU SAMPING
-===================================================== */
+/* SIDEBAR */
 
 .sidebar {
     background: #111b33;
@@ -56,7 +55,6 @@ body {
     flex-direction: column;
 }
 
-/* Nama aplikasi di bagian atas menu */
 .brand {
     font-size: 23px;
     font-weight: bold;
@@ -64,7 +62,6 @@ body {
     margin-bottom: 30px;
 }
 
-/* Keterangan kecil di bawah nama aplikasi */
 .brand small {
     display: block;
     font-size: 12px;
@@ -73,7 +70,7 @@ body {
     font-weight: normal;
 }
 
-/* Tombol navigasi menu */
+/* Tombol navigasi untuk berpindah halaman */
 .nav button {
     width: 100%;
     padding: 14px;
@@ -87,23 +84,20 @@ body {
     font-size: 14px;
 }
 
-/* Warna menu ketika diarahkan atau sedang aktif */
+/* Tampilan tombol navigasi saat diarahkan atau aktif */
 .nav button:hover,
 .nav button.active {
     background: #253454;
     color: white;
 }
 
-/* =====================================================
-   AREA KONTEN UTAMA
-===================================================== */
+/* MAIN */
 
 main {
     padding: 30px;
     width: 100%;
 }
 
-/* Bagian judul halaman */
 header {
     margin-bottom: 25px;
 }
@@ -118,28 +112,24 @@ header p {
     font-size: 14px;
 }
 
-/* Semua halaman disembunyikan terlebih dahulu */
+/* Setiap halaman disembunyikan secara default.
+   Halaman dengan class active akan ditampilkan. */
 .page {
     display: none;
 }
 
-/* Hanya halaman yang memiliki class active yang ditampilkan */
 .page.active {
     display: block;
 }
 
-/* =====================================================
-   KARTU DAN RINGKASAN DASHBOARD
-===================================================== */
+/* CARD */
 
-/* Susunan kartu dalam beberapa kolom */
 .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
 }
 
-/* Desain dasar kartu informasi */
 .card {
     background: var(--white);
     border: 1px solid var(--border);
@@ -153,30 +143,26 @@ header p {
     margin-bottom: 18px;
 }
 
-/* Angka utama pada kartu dashboard */
+/* Angka utama pada kartu ringkasan dashboard */
 .metric {
     font-size: 27px;
     font-weight: bold;
     margin-top: 10px;
 }
 
-/* Keterangan kecil pada kartu dashboard */
 .metric-label {
     color: var(--muted);
     font-size: 13px;
 }
 
-/* Susunan dua kolom */
+/* Layout dua kolom */
 .two {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px;
 }
 
-/* =====================================================
-   FORM INPUT
-   Digunakan pada formulir stok, HPP, dan transaksi.
-===================================================== */
+/* FORM */
 
 .form-grid {
     display: grid;
@@ -184,25 +170,22 @@ header p {
     gap: 13px;
 }
 
-/* Pengaturan setiap kelompok label dan input */
 .field {
     display: flex;
     flex-direction: column;
     gap: 7px;
 }
 
-/* Membuat input memenuhi seluruh lebar formulir */
+/* Field yang membutuhkan lebar penuh */
 .field.full {
     grid-column: 1 / -1;
 }
 
-/* Tampilan label formulir */
 label {
     font-size: 13px;
     font-weight: bold;
 }
 
-/* Tampilan kotak input dan pilihan */
 input, select {
     width: 100%;
     padding: 11px;
@@ -211,21 +194,17 @@ input, select {
     font-size: 14px;
 }
 
-/* Efek ketika pengguna memilih kotak input */
 input:focus, select:focus {
     outline: 2px solid #c7d2fe;
     border-color: var(--primary);
 }
 
-/* =====================================================
-   TOMBOL APLIKASI
-===================================================== */
+/* BUTTON */
 
 button {
     cursor: pointer;
 }
 
-/* Tombol utama untuk menyimpan data */
 .primary {
     background: var(--primary);
     color: white;
@@ -235,7 +214,6 @@ button {
     font-weight: bold;
 }
 
-/* Tombol sekunder untuk tindakan tambahan */
 .secondary {
     background: #eef2ff;
     color: var(--primary);
@@ -244,7 +222,6 @@ button {
     border-radius: 8px;
 }
 
-/* Tombol untuk tindakan berisiko seperti menghapus data */
 .danger {
     background: #fff1f0;
     color: var(--red);
@@ -253,10 +230,7 @@ button {
     border-radius: 7px;
 }
 
-/* =====================================================
-   TABEL DATA
-   Digunakan untuk menampilkan daftar stok dan transaksi.
-===================================================== */
+/* TABLE */
 
 .table-wrap {
     overflow-x: auto;
@@ -280,82 +254,13 @@ th {
     font-size: 12px;
 }
 
-/* Pesan ketika tabel belum memiliki data */
 .empty {
     text-align: center;
     color: var(--muted);
     padding: 25px;
 }
 
-/* Kotak untuk menampilkan hasil perhitungan */
 .result {
     background: #eef2ff;
     padding: 16px;
     border-radius: 9px;
-    margin-top: 15px;
-}
-
-.result strong {
-    display: block;
-    font-size: 23px;
-    margin-top: 8px;
-}
-
-/* Keterangan tambahan pada formulir */
-.hint {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.6;
-    margin-top: 10px;
-}
-
-/* =====================================================
-   RESPONSIVE TABLET DAN HP
-   Menyesuaikan tampilan ketika layar lebih kecil.
-===================================================== */
-
-@media(max-width:800px) {
-    .app {
-        grid-template-columns: 1fr;
-    }
-
-    .sidebar {
-        padding: 15px;
-    }
-
-    .brand {
-        margin-bottom: 10px;
-    }
-
-    .nav {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-    }
-
-    .nav button {
-        text-align: center;
-        padding: 10px 3px;
-        font-size: 12px;
-    }
-
-    main {
-        padding: 18px;
-    }
-
-    .grid, .two {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Penyesuaian khusus layar HP */
-@media(max-width:500px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .field.full {
-        grid-column: auto;
-    }
-}
-</style>
-</head>
